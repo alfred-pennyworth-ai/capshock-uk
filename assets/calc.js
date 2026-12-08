@@ -1,4 +1,5 @@
 export function rates(data, period, region, payment, fuel, meter = "single") {
+  if (!["single", "multi"].includes(meter)) throw new Error("Unknown meter");
   const row = data[period]?.[fuel]?.[payment]?.[region];
   if (!row) throw new Error("Unknown tariff selection");
   const multi = fuel === "electricity" && meter === "multi";
@@ -11,6 +12,8 @@ export function rates(data, period, region, payment, fuel, meter = "single") {
   };
 }
 export function calculate(data, input) {
+  if (input.meter !== undefined && !["single", "multi"].includes(input.meter))
+    throw new Error("Unknown meter");
   if (!["dual", "electricity", "gas"].includes(input.fuel))
     throw new Error("Unknown fuel");
   const costs = {};

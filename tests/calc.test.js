@@ -135,6 +135,8 @@ test("invalid fuel and empty or non-numeric consumption are rejected", () => {
     gas: 9500,
   };
   assert.throws(() => calculate(d, { ...input, fuel: "invalid" }));
+  assert.throws(() => calculate(d, { ...input, meter: "invalid" }));
+  assert.throws(() => rates(d, "2027q1", "London", "direct_debit", "gas", "invalid"));
   for (const value of ["", "   ", null, undefined, -1, "abc", Infinity]) {
     assert.throws(() => calculate(d, { ...input, electricity: value }));
   }
@@ -168,7 +170,7 @@ test("missing or malformed Octopus fields fail independently of the calculator",
   for (const fuel of ["electricity", "gas"]) {
     const broken = structuredClone(snapshot);
     broken.regions.C.tracker[fuel].standing = null;
-    assert.equal(liveModel(broken, "C"), null);
+    assert.equal(liveModel(broken, "C").region.tracker[fuel], null);
   }
 });
 
@@ -194,11 +196,28 @@ test("snapshot stays compact and retains only the requested UK dates", async () 
     }
     for (const fuel of ["electricity", "gas"]) {
       const rows = region.tracker[fuel].rates;
-      assert.equal(rows.length, 7);
+      assert.ok(rows.length >= 1 && rows.length <= 8);
       for (const [timestamp] of rows) {
         const day = date.format(new Date(timestamp));
-        assert.ok(day >= shift(-6) && day <= snapshot.today);
+        assert.ok(day >= shift(-6) && day <= shift(1));
       }
     }
   }
+});
+
+test("live tariffs degrade independently, validate timestamp types and sort slots", async () => {
+  const { liveModel } = await import("../assets/live.js");
+  const snapshot = JSON.parse(await readFile(new URL("../data/octopus.json", import.meta.url)));
+  const now = Date.parse(snapshot.generated_at);
+  const broken = structuredClone(snapshot);
+  broken.regions.C.agile.slots.reverse();
+  broken.regions.C.tracker.gas.rates[0][0] = 123;
+  const model = liveModel(broken, "C", now);
+  assert.equal(model.region.tracker.gas, null);
+  assert.ok(model.region.tracker.electricity);
+  assert.ok(model.slots.every((row, i, rows) => !i || row.valid_from >= rows[i - 1].valid_from));
+  delete broken.regions.C.agile;
+  assert.ok(liveModel(broken, "C", now).region.tracker.electricity);
+  broken.generated_at = 123;
+  assert.equal(liveModel(broken, "C", now), null);
 });

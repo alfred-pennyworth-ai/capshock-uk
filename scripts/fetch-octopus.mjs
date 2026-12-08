@@ -27,7 +27,7 @@ async function request(path, list = false) {
         throw new Error("Empty or incomplete rates");
       if (
         body.results.some(
-          (r) => !Number.isFinite(r.value_inc_vat) || !r.valid_from,
+          (r) => !Number.isFinite(r.value_inc_vat) || typeof r.valid_from !== "string" || !Number.isFinite(Date.parse(r.valid_from)),
         )
       )
         throw new Error("Invalid rate");
@@ -70,15 +70,14 @@ try {
   const end = midnight(until);
   const past = midnight(shiftDay(today, -6));
   const compact = (rows) => rows.map((s) => [s.valid_from, s.value_inc_vat]);
-  const trackerRows = (rows) =>
-    compact(
-      rows
-        .filter((s) => {
-          const day = ukDate.format(new Date(s.valid_from));
-          return day >= shiftDay(today, -6) && day <= today;
-        })
-        .slice(-7),
-    );
+  const trackerRows = (rows) => {
+    const selected = rows.filter((s) => {
+      const day = ukDate.format(new Date(s.valid_from));
+      return day >= shiftDay(today, -6) && day < until;
+    }).sort((a, b) => a.valid_from.localeCompare(b.valid_from));
+    if (!selected.length) throw new Error("Missing Tracker rows");
+    return compact(selected);
+  };
   const query = (from, to) =>
     `?period_from=${from.toISOString()}&period_to=${to.toISOString()}&page_size=1500`;
   const out = {
@@ -119,26 +118,10 @@ try {
         throw new Error("Missing standing charge");
       return t.standing_charge_inc_vat;
     };
-    const days = {};
-    for (const s of slots) {
-      const day = ukDate.format(new Date(s.valid_from));
-      (days[day] ??= []).push(s);
-    }
     out.regions[letter] = {
       agile: {
         standing: standing(agileDetail, "electricity"),
-        slots: compact(slots),
-        days: Object.fromEntries(
-          Object.entries(days).map(([day, rows]) => [
-            day,
-            {
-              min: Math.min(...rows.map((r) => r.value_inc_vat)),
-              max: Math.max(...rows.map((r) => r.value_inc_vat)),
-              average:
-                rows.reduce((n, r) => n + r.value_inc_vat, 0) / rows.length,
-            },
-          ]),
-        ),
+        slots: compact(slots.sort((a, b) => a.valid_from.localeCompare(b.valid_from))),
       },
       tracker: {
         electricity: {
@@ -160,7 +143,7 @@ try {
   console.log(
     `Fetched ${Object.keys(out.regions).length} regions in ${requests} requests. London:`,
     JSON.stringify({
-      agile: out.regions.C.agile.days,
+      agile_slots: out.regions.C.agile.slots.length,
       agile_standing: out.regions.C.agile.standing,
       tracker: Object.fromEntries(
         Object.entries(out.regions.C.tracker).map(([f, t]) => [

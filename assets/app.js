@@ -1,19 +1,14 @@
 import { calculate, rates } from "./calc.js";
 import { liveModel } from "./live.js";
-const pounds = (n) =>
-  new Intl.NumberFormat("en-GB", {
-    style: "currency",
-    currency: "GBP",
-    maximumFractionDigits: 0,
-  }).format(n);
+const poundsFormat = new Intl.NumberFormat("en-GB", {
+  style: "currency", currency: "GBP", maximumFractionDigits: 0,
+});
+const moneyFormat = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" });
+const pounds = (n) => poundsFormat.format(n);
 const $ = (id) => document.getElementById(id),
-  money = (n) =>
-    new Intl.NumberFormat("en-GB", {
-      style: "currency",
-      currency: "GBP",
-    }).format(n),
+  money = (n) => moneyFormat.format(n),
   dp = (n) => n.toFixed(2);
-let snapshot;
+let snapshot, snapshotSettled = false;
 try {
   const [data, config] = await Promise.all(
     ["data/ofgem-levels.json", "data/octopus-config.json"].map(async (url) => {
@@ -48,6 +43,7 @@ try {
     }
   }
   function render() {
+    renderLive();
     $("electricity").disabled = $("fuel").value === "gas";
     $("gas").disabled = $("fuel").value === "electricity";
     $("meter").disabled = $("fuel").value === "gas";
@@ -57,15 +53,17 @@ try {
       return;
     }
     const input = Object.fromEntries(keys.map((k) => [k, $(k).value]));
-    const result = calculate(data, input);
+    let result;
+    try { result = calculate(data, input); }
+    catch {
+      $("results").textContent = "Enter valid tariff selections and non-negative annual kWh.";
+      return;
+    }
     history.replaceState(
       null,
       "",
       `${location.pathname}?${new URLSearchParams(input)}${location.hash}`,
     );
-    $("electricity").disabled = input.fuel === "gas";
-    $("gas").disabled = input.fuel === "electricity";
-    $("meter").disabled = input.fuel === "gas";
     $("headline").innerHTML = ["direct_debit", "standard_credit", "prepayment"]
       .map((key, i) => {
         const h = data.metadata.headlines[key];
@@ -89,13 +87,17 @@ try {
             )}${period === "2027q1" ? `<p><strong>Jan–Mar quarter: ${money(p.quarter)}</strong></p><p class="small">90 days at flat daily use; ignores winter seasonality.</p>` : ""}</div>`;
         })
         .join("");
-    try {
-      live(input, data, config);
-    } catch {
-      $("live").textContent = "Octopus data unavailable";
-    }
   }
-  function live(input, data, config) {
+  function renderLive() {
+    if (!snapshotSettled) {
+      $("live").textContent = "Loading Octopus snapshot…";
+      return;
+    }
+    try {
+      live(Object.fromEntries(keys.map((k) => [k, $(k).value])));
+    } catch { $("live").textContent = "Octopus data unavailable"; }
+  }
+  function live(input) {
     const model = liveModel(snapshot, config.regions[input.region].letter);
     if (!model) {
       $("live").textContent = "Octopus data unavailable";
@@ -110,13 +112,11 @@ try {
       "electricity",
       input.meter,
     );
-    let html = `<p>Snapshot: ${new Date(snapshot.generated_at).toLocaleString("en-GB", { timeZone: "Europe/London" })} (UK time). ${input.region}.</p><p>Selected January cap electricity: <strong>${dp(cap.unit)}p/kWh</strong> + ${dp(cap.standing)}p/day.</p><div class="livegrid"><div><h3>Tracker today</h3>`;
+    const gasCap = rates(data, "2027q1", input.region, input.payment, "gas");
+    let html = `<p>Snapshot: ${new Date(snapshot.generated_at).toLocaleString("en-GB", { timeZone: "Europe/London" })} (UK time). ${input.region}.</p><p>Selected January cap electricity: <strong>${dp(cap.unit)}p/kWh</strong> + ${dp(cap.standing)}p/day.</p><p>Selected January cap gas: <strong>${dp(gasCap.unit)}p/kWh</strong> + ${dp(gasCap.standing)}p/day.</p><div class="livegrid"><div><h3>Tracker today</h3>`;
     for (const fuel of ["electricity", "gas"]) {
       const t = region.tracker[fuel],
-        rate = current(t.rates);
-      const gasCap = rates(data, "2027q1", input.region, input.payment, "gas");
-      if (fuel === "gas")
-        html += `<p>Selected January cap gas: <strong>${dp(gasCap.unit)}p/kWh</strong> + ${dp(gasCap.standing)}p/day.</p>`;
+        rate = t ? current(t.rates) : null;
       html += `<p>${fuel}: ${rate ? `<strong>${dp(rate.value_inc_vat)}p/kWh</strong> + ${dp(t.standing)}p/day` : "Today’s rate unavailable"}</p>`;
     }
     html += "</div><div><h3>Agile today</h3>";
@@ -160,12 +160,14 @@ try {
     applyPreset();
     render();
   });
+  if ($("preset").value !== "custom") applyPreset();
   render();
   try {
     const r = await fetch("data/octopus.json");
     if (r.ok) snapshot = await r.json();
   } catch {}
-  render();
+  snapshotSettled = true;
+  renderLive();
 } catch (e) {
   $("results").textContent =
     "Calculator data unavailable. Please reload using a local static server or try again later.";

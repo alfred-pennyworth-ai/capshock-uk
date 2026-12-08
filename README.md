@@ -4,11 +4,11 @@ An independent, mobile-friendly Great Britain energy price cap calculator for 1 
 
 ## Run locally
 
-Use Node 22+ for scripts and tests. Serve the repository with `python3 -m http.server 8000`, then open `http://localhost:8000`. Browser modules and JSON loading require HTTP. All local asset URLs are relative, including when hosted at `/capshock-uk/`.
+Use Node 22+ for scripts and tests; the explicit `tests/*.test.js` glob works on Node 22. Serve the repository with `python3 -m http.server 8000`, then open `http://localhost:8000`. Browser modules and JSON loading require HTTP. All local asset URLs are relative, including when hosted at `/capshock-uk/`.
 
 ```
 node scripts/fetch-octopus.mjs
-node --test tests/
+node --test tests/*.test.js
 ```
 
 ## Data and method
@@ -23,16 +23,16 @@ Annual cost = standing charge × 365 / 100 + kWh × unit rate / 100. Monthly equ
 
 `data/octopus-config.json` selects Agile and Tracker product codes and maps all 14 Ofgem regions to GSP letters. Change `agile` or `tracker` to a verified public product code to tune it; the script constructs matching single-rate tariff codes. Tracker April 2026 (`SILVER-26-04-01`) must be fetched directly, as it is absent from the products list.
 
-The keyless [Octopus public API](https://developer.octopus.energy/rest/guides/endpoints) supplies today/tomorrow Agile slots, daily min/mean/max, roughly 14 days of Tracker electricity/gas rates and product-detail standing charges. Supplier `value_inc_vat` values are used as supplied. A normal run uses 44 requests, with a short delay, retries/backoff, timeouts and a hard 60-request budget. Any failure retains the entire previous snapshot and exits successfully with a warning. There are no fabricated fallback rates. The page shows unavailable when a snapshot or today’s rates are missing; it never labels an old daily rate as today’s.
+The keyless [Octopus public API](https://developer.octopus.energy/rest/guides/endpoints) supplies today/tomorrow Agile slots, up to eight days of Tracker electricity/gas rates and product-detail standing charges. Supplier `value_inc_vat` values are used as supplied. A normal run uses 44 requests, with a short delay, retries/backoff, timeouts and a hard 60-request budget. Any failure retains the entire previous snapshot and exits successfully with a warning. There are no fabricated fallback rates. The page shows unavailable when a snapshot or today’s rates are missing; it never labels an old daily rate as today’s.
 
 ## GitHub Pages
 
-`.github/workflows/deploy.yml` runs on main pushes, manual dispatch and 05:35/17:35 UTC daily. Scheduled/manual runs refresh and commit the snapshot using the built-in GitHub token, then test and deploy the same checkout. The site artifact contains only HTML, assets, data, robots.txt and .nojekyll; scripts/tests/tooling are excluded. Enable GitHub Pages with GitHub Actions in repository settings. The target is https://alfred-pennyworth-ai.github.io/capshock-uk/. No other hosting or credentials are required.
+`.github/workflows/deploy.yml` runs on main pushes, manual dispatch and 05:35/17:35 UTC daily. Scheduled/manual runs refresh and test the snapshot before committing it using the built-in GitHub token, then deploy the same checkout. If snapshot tests fail, the committed snapshot is restored and tested before deployment. The site artifact contains only HTML, assets, data, robots.txt and .nojekyll; scripts/tests/tooling are excluded. Enable GitHub Pages with GitHub Actions in repository settings. The target is https://alfred-pennyworth-ai.github.io/capshock-uk/. No other hosting or credentials are required.
 
 The compact Octopus snapshot stores each Agile slot and Tracker day as
 `[valid_from, value_inc_vat]` (ISO timestamp, p/kWh). Agile contains only today
 and tomorrow in Europe/London; Tracker contains the last seven UK calendar
-days including today. Standing charges are p/day. Agile validity is one
+days including today, plus tomorrow when published. Standing charges are p/day. Agile validity is one
 half-hour; Tracker validity is its UK calendar day. `assets/live.js` validates
 and expands rows for display. Browser comparisons use the timestamped snapshot;
 a failed or malformed snapshot cannot replace the Ofgem calculator results.
