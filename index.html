@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Capshock UK — January 2027 energy calculator</title>
+    <meta
+      name="description"
+      content="See how the January 2027 energy price cap changes your bill, with regional rates and Octopus comparisons."
+    />
+    <meta property="og:title" content="Capshock UK" />
+    <meta
+      property="og:description"
+      content="Calculate your January 2027 energy cap change."
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:url"
+      content="https://alfred-pennyworth-ai.github.io/capshock-uk/"
+    />
+    <meta property="og:site_name" content="Capshock UK" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Capshock UK" />
+    <meta
+      name="twitter:description"
+      content="Your January 2027 energy cap change, explained."
+    />
+    <link rel="stylesheet" href="assets/style.css" />
+    <script type="module" src="assets/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <a href="index.html" class="brand">CAPSHOCK <span>UK</span></a>
+      <nav aria-label="Main">
+        <a href="#calculator">Calculator</a><a href="#tariffs">Tariffs</a
+        ><a href="#sources">Sources</a>
+      </nav>
+    </header>
+    <main>
+      <section class="intro">
+        <p class="eyebrow">THE 1 JANUARY 2027 PRICE CAP</p>
+        <h1>A new cap.<br />Your actual impact.</h1>
+        <p>
+          See what the change could mean for your home, using your region and
+          annual energy use.
+        </p>
+        <div id="headline" class="badge">Loading Ofgem headline…</div>
+        <p>
+          Ofgem: prices go up 26% for a typical dual-fuel Direct Debit
+          household; electricity has no VAT from 1 Oct 2026 to 30 Jun 2027.
+          <a
+            href="https://www.ofgem.gov.uk/news/changes-energy-price-cap-between-1-january-and-31-march-2027"
+            >Ofgem announcement</a
+          >.
+        </p>
+        <p id="e7-headline" class="small"></p>
+        <p class="small">
+          The cap limits unit rates and standing charges, not your total bill.
+          The more you use, the more you pay. Fixed tariffs are not affected by
+          this change.
+        </p>
+      </section>
+      <section id="calculator" class="layout">
+        <div class="panel">
+          <p class="eyebrow">01 / YOUR HOME</p>
+          <h2>Make it personal</h2>
+          <form id="inputs">
+            <label for="region">Electricity distribution region</label
+            ><select id="region" name="region"></select
+            ><label for="payment">Payment method</label
+            ><select id="payment" name="payment">
+              <option value="direct_debit">Direct Debit</option>
+              <option value="standard_credit">Standard Credit</option>
+              <option value="prepayment">Prepayment</option></select
+            ><label for="fuel">Fuel</label
+            ><select id="fuel" name="fuel">
+              <option value="dual">Dual fuel</option>
+              <option value="electricity">Electricity only</option>
+              <option value="gas">Gas only</option></select
+            ><label for="meter">Electricity meter</label
+            ><select id="meter" name="meter">
+              <option value="single">Single-rate</option>
+              <option value="multi">Multi-register / Economy 7</option></select
+            ><label for="preset">Usage preset</label
+            ><select id="preset">
+              <option value="medium">Typical (Ofgem medium)</option>
+              <option value="low">Low (half of typical)</option>
+              <option value="high">High (1.5x typical)</option>
+              <option value="custom">Custom</option>
+            </select>
+            <p class="small">
+              Low/high are illustrative 50%/150% of medium, not Ofgem household
+              categories.
+            </p>
+            <label for="electricity">Annual electricity (kWh)</label
+            ><input
+              id="electricity"
+              name="electricity"
+              type="number"
+              min="0"
+              step="any"
+              required
+              value="2500"
+            /><label for="gas">Annual gas (kWh)</label
+            ><input
+              id="gas"
+              name="gas"
+              type="number"
+              min="0"
+              step="any"
+              required
+              value="9500"
+            />
+            <p class="small">
+              Use kWh from your annual statement. Choices are saved in this
+              page’s URL for sharing.
+            </p>
+          </form>
+        </div>
+        <div class="panel results" aria-live="polite" id="results">
+          <h2>Loading your estimate…</h2>
+        </div>
+      </section>
+      <section class="panel" id="octopus">
+        <p class="eyebrow">02 / WHOLESALE-LINKED ALTERNATIVES</p>
+        <h2>Octopus in your region</h2>
+        <div id="live">Octopus data unavailable</div>
+        <p class="small">
+          Snapshot rates include supplier-reported VAT. Agile and Tracker change
+          daily and are not a quote. Agile’s average assumes equal use in every
+          half-hour; your consumption-weighted price will differ. These are
+          single-rate Direct Debit tariffs, not an equivalent quote for every
+          selection above.
+        </p>
+      </section>
+      <section id="tariffs">
+        <p class="eyebrow">03 / KNOW YOUR OPTIONS</p>
+        <h2>Four ways to pay for energy</h2>
+        <div class="cards">
+          <article class="panel">
+            <h3>Standard variable</h3>
+            <p>
+              Unit rates and standing charges are limited by the Ofgem cap. A
+              straightforward option if you want regulated protection, but
+              prices can change each quarter.
+            </p>
+          </article>
+          <article class="panel">
+            <h3>Fixed</h3>
+            <p>
+              Agreed rates for a set term offer predictability. You may miss
+              later falls; check exit fees and compare the whole bill. The
+              January cap does not change existing fixed rates.
+            </p>
+          </article>
+          <article class="panel">
+            <h3>Octopus Tracker</h3>
+            <p>
+              Daily wholesale-linked rates with its own tariff cap. May suit
+              households comfortable with daily variation and price spikes.
+              Savings against the Ofgem cap are not guaranteed; check current
+              terms and eligibility.
+            </p>
+          </article>
+          <article class="panel">
+            <h3>Octopus Agile</h3>
+            <p>
+              Half-hourly electricity prices suit smart-meter users who can
+              shift demand away from expensive peaks. Cheap or negative slots
+              can occur, but peak prices and volatility can cost more.
+            </p>
+          </article>
+        </div>
+        <p>
+          Not financial advice; check your supplier’s actual rates. No affiliate
+          links.
+        </p>
+      </section>
+      <section id="sources" class="panel">
+        <p class="eyebrow">04 / OPEN DATA, CLEAR ASSUMPTIONS</p>
+        <h2>Sources &amp; attribution</h2>
+        <p>
+          Ofgem data verified 8 December 2026. This independent calculator
+          covers Great Britain’s 14 cap regions; Northern Ireland has a
+          different market.
+        </p>
+        <ul>
+          <li>
+            <a
+              href="https://www.ofgem.gov.uk/news/changes-energy-price-cap-between-1-january-and-31-march-2027"
+              >Ofgem January–March 2027 announcement (25 November 2026)</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://www.ofgem.gov.uk/your-energy-supply/your-energy-bill/energy-price-cap-unit-rates-and-standing-charges"
+              >Ofgem unit rates and standing charges</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://www.ofgem.gov.uk/sites/default/files/2026-11/energy-price-cap-levels-1-January-to-31-March-2027.pdf"
+              >17b benchmark maximum charges: January–March 2027</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://www.ofgem.gov.uk/sites/default/files/2026-08/17a-PDF-Cap-Tables.pdf"
+              >17a benchmark maximum charges: October–December 2026</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://www.ofgem.gov.uk/sites/default/files/2026-11/summary-of-changes-to-energy-price-cap-1-January-to-31-March-2027.pdf"
+              >Ofgem summary of changes</a
+            >
+          </li>
+          <li>
+            <a
+              href="https://www.ofgem.gov.uk/energy-regulation/domestic-and-non-domestic/energy-pricing-rules/energy-price-cap/energy-price-cap-default-tariff-levels"
+              >Ofgem default tariff cap levels</a
+            >
+          </li>
+          <li>
+            <a href="https://developer.octopus.energy/rest/guides/endpoints"
+              >Octopus Energy public API</a
+            >
+            · <a href="data/octopus.json">Rate snapshot</a> ·
+            <a href="data/ofgem-levels.json">Regional source data</a>
+          </li>
+        </ul>
+        <h3>How the estimate works</h3>
+        <p>
+          Ofgem tables contain annual pounds excluding VAT at nil and typical
+          use. Standing charge (p/day) = nil annual £ ÷ 365 × 100 × (1 + VAT).
+          Unit rate (p/kWh) = (typical annual £ − nil annual £) ÷ typical kWh ×
+          100 × (1 + VAT).
+        </p>
+        <p>
+          Gas VAT is 5%. Electricity VAT is 0% for both periods: the government
+          removed it from 1 October 2026 to 30 June 2027. Typical use is 2,500
+          kWh electricity, 9,500 kWh gas, or 3,400 kWh multi-register
+          electricity.
+        </p>
+        <p>
+          Annual cost = standing charge × 365 ÷ 100 + annual kWh × unit rate ÷
+          100, per fuel. Monthly equivalent divides by 12. The January–March
+          quarter uses 90 days and annual kWh × 90 ÷ 365, ignoring winter
+          seasonality. Annualised costs assume the selected period’s rates last
+          a full year; they are not a prediction of future caps or a Direct
+          Debit payment quote.
+        </p>
+        <p>
+          Multi-register results use Ofgem’s aggregate average unit rate. Actual
+          day/night rates and your split vary by supplier. GB headline figures
+          are Ofgem’s own rounded figures; regional estimates can differ.
+          Government has asked Ofgem to remove gas standing charges in 2027 or
+          later, but details are not published, so this is not modelled.
+        </p>
+      </section>
+    </main>
+    <footer>
+      Capshock UK · Independent, no trackers · Check your supplier’s actual
+      rates.
+    </footer>
+  </body>
+</html>

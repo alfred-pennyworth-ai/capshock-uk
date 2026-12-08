@@ -1,0 +1,62 @@
+{
+  "agile": "AGILE-24-10-01",
+  "tracker": "SILVER-26-04-01",
+  "regions": {
+    "North Western England": {
+      "letter": "G",
+      "dno": "Electricity North West"
+    },
+    "North Eastern England": {
+      "letter": "F",
+      "dno": "Northern Powergrid"
+    },
+    "Yorkshire": {
+      "letter": "M",
+      "dno": "Northern Powergrid"
+    },
+    "Northern Scotland": {
+      "letter": "P",
+      "dno": "SSEN"
+    },
+    "Southern England": {
+      "letter": "H",
+      "dno": "SSEN"
+    },
+    "Southern Scotland": {
+      "letter": "N",
+      "dno": "SP Energy Networks"
+    },
+    "Merseyside and Northern Wales": {
+      "letter": "D",
+      "dno": "SP Energy Networks"
+    },
+    "London": {
+      "letter": "C",
+      "dno": "UK Power Networks"
+    },
+    "South Eastern England": {
+      "letter": "J",
+      "dno": "UK Power Networks"
+    },
+    "Eastern England": {
+      "letter": "A",
+      "dno": "UK Power Networks"
+    },
+    "East Midlands": {
+      "letter": "B",
+      "dno": "National Grid Electricity Distribution"
+    },
+    "West Midlands": {
+      "letter": "E",
+      "dno": "National Grid Electricity Distribution"
+    },
+    "South Western England": {
+      "letter": "L",
+      "dno": "National Grid Electricity Distribution"
+    },
+    "Southern Wales": {
+      "letter": "K",
+      "dno": "National Grid Electricity Distribution"
+    }
+  }
+}
