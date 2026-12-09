@@ -5,6 +5,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import vm from 'node:vm';
+
+process.env.DEPLOY_ENV = 'prod';
+process.env.FEEDBACK = '0';
 import { buildSite, DEFAULT_SITE_URL } from '../scripts/build-site.mjs';
 
 test('public output supports both Pages and a custom domain with relative local links', async () => {
