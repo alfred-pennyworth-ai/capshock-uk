@@ -4,10 +4,16 @@ An independent, mobile-friendly Great Britain energy price cap calculator for 1 
 
 ## Run locally
 
-Use Node 22+ for scripts and tests; the explicit `tests/*.test.js` glob works on Node 22. Serve the repository with `python3 -m http.server 8000`, then open `http://localhost:8000`. Browser modules and JSON loading require HTTP. All local asset URLs are relative, including when hosted at `/capshock-uk/`.
+Use Node 22+ for scripts and tests; the explicit `tests/*.test.js` glob works on Node 22. Build first with `node scripts/build-site.mjs`, then serve the built site with `python3 -m http.server 8000 --directory _site` and open `http://localhost:8000`. Browser modules and JSON loading require HTTP. All local asset URLs are relative, including when hosted at `/capshock-uk/`.
 
 ```
-node scripts/fetch-octopus.mjs
+node scripts/build-site.mjs
+python3 -m http.server 8000 --directory _site
+```
+
+Run the tests separately:
+
+```
 node --test tests/*.test.js
 ```
 
@@ -27,7 +33,13 @@ The keyless [Octopus public API](https://developer.octopus.energy/rest/guides/en
 
 ## GitHub Pages
 
-`.github/workflows/deploy.yml` runs on main pushes, manual dispatch and 05:35/17:35 UTC daily. Scheduled/manual runs refresh and test the snapshot before committing it using the built-in GitHub token, then deploy the same checkout. If snapshot tests fail, the committed snapshot is restored and tested before deployment. The site artifact contains only HTML, assets, data, robots.txt and .nojekyll; scripts/tests/tooling are excluded. Enable GitHub Pages with GitHub Actions in repository settings. The target is https://alfred-pennyworth-ai.github.io/capshock-uk/. No other hosting or credentials are required.
+`.github/workflows/deploy.yml` runs on main pushes, manual dispatch and 05:35/17:35 UTC daily. Scheduled/manual runs refresh and test the snapshot before committing it using the built-in GitHub token, then deploy the same checkout. If snapshot tests fail, the committed snapshot is restored and tested before deployment. The site artifact contains only HTML, assets, data, robots.txt and .nojekyll; scripts/tests/tooling are excluded. Enable GitHub Pages with GitHub Actions in repository settings. The build runs `node scripts/build-site.mjs` to assemble `_site/` and replace `%%SITE_URL%%` in public files. `SITE_URL` defaults to the current GitHub Pages address in the build script and workflow; local builds work with it unset. To preview the built site, serve `_site/` with `python3 -m http.server 8000 --directory _site`.
+
+To move to a custom domain, set the repository Actions variable `SITE_URL` to the full HTTPS URL (for example `https://example.org/`), configure DNS and the Pages custom domain, and add a `CNAME` file containing the domain if needed. The build copies `CNAME` when present. Assets, data and navigation use relative URLs, so both a Pages subdirectory and a domain root work. For a local custom-domain build, run `SITE_URL=https://example.org/ node scripts/build-site.mjs`. No credentials are required.
+
+## Analytics
+
+We use PostHog for anonymous usage analytics. Every HTML page loads the shared `assets/analytics.js` official web loader, which fetches `array.js` from the PostHog assets host. It enables autocapture and pageviews, uses identified-only person profiles, and registers `site: capshock-uk`. The client project key is public. Analytics is optional: the calculator continues to work when PostHog is blocked.
 
 The compact Octopus snapshot stores each Agile slot and Tracker day as
 `[valid_from, value_inc_vat]` (ISO timestamp, p/kWh). Agile contains only today

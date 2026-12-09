@@ -16,8 +16,9 @@
     <meta property="og:type" content="website" />
     <meta
       property="og:url"
-      content="https://alfred-pennyworth-ai.github.io/capshock-uk/"
+      content="%%SITE_URL%%"
     />
+    <link rel="canonical" href="%%SITE_URL%%" />
     <meta property="og:site_name" content="Capshock UK" />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="Capshock UK" />
@@ -26,6 +27,7 @@
       content="Your January 2027 energy cap change, explained."
     />
     <link rel="stylesheet" href="assets/style.css" />
+    <script src="assets/analytics.js"></script>
     <script type="module" src="assets/app.js"></script>
   </head>
   <body>
@@ -229,6 +231,7 @@
             <a href="data/ofgem-levels.json">Regional source data</a>
           </li>
         </ul>
+        <p>We use PostHog for anonymous usage analytics.</p>
         <h3>How the estimate works</h3>
         <p>
           Ofgem tables contain annual pounds excluding VAT at nil and typical
@@ -260,7 +263,7 @@
       </section>
     </main>
     <footer>
-      Capshock UK · Independent, no trackers · Check your supplier’s actual
+      Capshock UK · Independent · Check your supplier’s actual
       rates.
     </footer>
   </body>

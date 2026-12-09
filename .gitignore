@@ -3,3 +3,5 @@
 .gemini/
 .agents/
 .gc/
+
+_site/
