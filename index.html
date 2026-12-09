@@ -26,27 +26,32 @@
       name="twitter:description"
       content="Your January 2027 energy cap change, explained."
     />
+    <link rel="preload" href="assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="assets/ds.css" />
+    <script defer src="assets/ds.js"></script>
     <link rel="stylesheet" href="assets/style.css" />
     <script src="assets/analytics.js"></script>
     <script type="module" src="assets/app.js"></script>
   </head>
   <body>
-    <header>
-      <a href="index.html" class="brand">CAPSHOCK <span>UK</span></a>
+    <a class="ds-skip" href="#main">Skip to content</a>
+    <div class="ds-topbar"><span id="freshness">Data freshness unavailable</span> · <a href="#sources">Sources</a></div>
+    <header class="ds-header"><div class="ds-container">
+      <a href="index.html" class="brand ds-brand">CAPSHOCK <span>UK</span></a>
       <nav aria-label="Main">
         <a href="#calculator">Calculator</a><a href="#tariffs">Tariffs</a
         ><a href="#sources">Sources</a>
       </nav>
-    </header>
-    <main>
-      <section class="intro">
-        <p class="eyebrow">THE 1 JANUARY 2027 PRICE CAP</p>
+    </div></header>
+    <main id="main">
+      <section class="intro ds-hero">
+        <p class="ds-eyebrow">THE 1 JANUARY 2027 PRICE CAP</p>
         <h1>A new cap.<br />Your actual impact.</h1>
-        <p>
+        <p class="ds-lead">
           See what the change could mean for your home, using your region and
           annual energy use.
         </p>
-        <div id="headline" class="badge">Loading Ofgem headline…</div>
+        <div id="headline" class="ds-pill-row">Unavailable</div>
         <p>
           Ofgem: prices go up 26% for a typical dual-fuel Direct Debit
           household; electricity has no VAT from 1 Oct 2026 to 30 Jun 2027.
@@ -62,9 +67,9 @@
           this change.
         </p>
       </section>
-      <section id="calculator" class="layout">
-        <div class="panel">
-          <p class="eyebrow">01 / YOUR HOME</p>
+      <div class="ds-container ds-section"><section id="calculator" class="layout">
+        <div class="panel ds-card">
+          <p class="ds-eyebrow">01 / YOUR HOME</p>
           <h2>Make it personal</h2>
           <form id="inputs">
             <label for="region">Electricity distribution region</label
@@ -119,12 +124,12 @@
             </p>
           </form>
         </div>
-        <div class="panel results" aria-live="polite" id="results">
+        <div class="panel ds-card results" aria-live="polite" id="results">
           <h2>Loading your estimate…</h2>
         </div>
       </section>
-      <section class="panel" id="octopus">
-        <p class="eyebrow">02 / WHOLESALE-LINKED ALTERNATIVES</p>
+      <section class="panel ds-card" id="octopus">
+        <p class="ds-eyebrow">02 / WHOLESALE-LINKED ALTERNATIVES</p>
         <h2>Octopus in your region</h2>
         <div id="live">Octopus data unavailable</div>
         <p class="small">
@@ -135,11 +140,11 @@
           selection above.
         </p>
       </section>
-      <section id="tariffs">
-        <p class="eyebrow">03 / KNOW YOUR OPTIONS</p>
+      <section id="tariffs" data-ds-reveal>
+        <p class="ds-eyebrow">03 / KNOW YOUR OPTIONS</p>
         <h2>Four ways to pay for energy</h2>
         <div class="cards">
-          <article class="panel">
+          <article class="panel ds-card ds-card--interactive">
             <h3>Standard variable</h3>
             <p>
               Unit rates and standing charges are limited by the Ofgem cap. A
@@ -147,7 +152,7 @@
               prices can change each quarter.
             </p>
           </article>
-          <article class="panel">
+          <article class="panel ds-card ds-card--interactive">
             <h3>Fixed</h3>
             <p>
               Agreed rates for a set term offer predictability. You may miss
@@ -155,7 +160,7 @@
               January cap does not change existing fixed rates.
             </p>
           </article>
-          <article class="panel">
+          <article class="panel ds-card ds-card--interactive">
             <h3>Octopus Tracker</h3>
             <p>
               Daily wholesale-linked rates with its own tariff cap. May suit
@@ -164,7 +169,7 @@
               terms and eligibility.
             </p>
           </article>
-          <article class="panel">
+          <article class="panel ds-card ds-card--interactive">
             <h3>Octopus Agile</h3>
             <p>
               Half-hourly electricity prices suit smart-meter users who can
@@ -178,8 +183,8 @@
           links.
         </p>
       </section>
-      <section id="sources" class="panel">
-        <p class="eyebrow">04 / OPEN DATA, CLEAR ASSUMPTIONS</p>
+      </div><section class="ds-section--dark" aria-labelledby="cap-title"><p class="ds-eyebrow">THE NATIONAL BENCHMARK</p><h2 id="cap-title">Typical annual Direct Debit bill</h2><strong class="ds-mega" id="cap-figure">Unavailable</strong><p>Ofgem’s January–March 2027 dual-fuel headline.<br />An annualised benchmark, not a limit on your bill.</p></section><div class="ds-container ds-section"><section id="sources" class="panel ds-card">
+        <p class="ds-eyebrow">04 / OPEN DATA, CLEAR ASSUMPTIONS</p>
         <h2>Sources &amp; attribution</h2>
         <p>
           Ofgem data verified 8 December 2026. This independent calculator
@@ -261,10 +266,10 @@
           later, but details are not published, so this is not modelled.
         </p>
       </section>
-    </main>
-    <footer>
+    </div></main>
+    <footer class="ds-footer"><div class="ds-container">
       Capshock UK · Independent · Check your supplier’s actual
-      rates.
-    </footer>
+      rates. <a href="#sources">Sources &amp; attribution</a> · <a href="assets/fonts/OFL-Manrope.txt">Manrope font licence</a>
+    </div></footer>
   </body>
 </html>

@@ -19,6 +19,8 @@ try {
   );
   for (const [region, info] of Object.entries(config.regions))
     $("region").add(new Option(`${region} (${info.dno})`, region));
+  $("freshness").textContent = `Ofgem verified ${data.metadata.verified ?? "Unavailable"}`;
+  $("cap-figure").textContent = pounds(data.metadata.headlines.direct_debit[1]);
   const e7 = data.metadata.headlines.economy7;
   $("e7-headline").textContent =
     `Ofgem typical Economy 7 (Direct Debit, electricity only): ${pounds(e7[0])} → ${pounds(e7[1])} (+${e7[2]}%).`;
@@ -67,11 +69,11 @@ try {
     $("headline").innerHTML = ["direct_debit", "standard_credit", "prepayment"]
       .map((key, i) => {
         const h = data.metadata.headlines[key];
-        return `<div>${["Direct Debit", "Standard Credit", "Prepayment"][i]}: ${pounds(h[0])} → ${pounds(h[1])} (+${h[2]}%) per year</div>`;
+        return `<div class="ds-pill-stat">${["Direct Debit", "Standard Credit", "Prepayment"][i]}: ${pounds(h[0])} → ${pounds(h[1])} (+${h[2]}%) per year</div>`;
       })
       .join("");
-    $("results").innerHTML =
-      `<p class="eyebrow">YOUR ESTIMATED CHANGE</p><h2>Your bill could ${result.change >= 0 ? "rise" : "fall"} by ${money(Math.abs(result.change))} a year (${result.percent >= 0 ? "+" : ""}${dp(result.percent)}%)</h2><p class="small">Annualised estimate at unchanged use. Actual bills depend on your supplier, consumption and future rates.</p>` +
+    $("results").innerHTML = `<div class="ds-stats">${["2026q4", "2027q1"].map(period => `<div class="ds-stat"><strong class="ds-stat__value">${money(result[period].annual)}</strong><span class="ds-stat__label">${data.metadata.periods[period].label} · annualised</span></div>`).join("")}</div>` +
+      `<p class="ds-eyebrow">YOUR ESTIMATED CHANGE</p><h2>Your bill could ${result.change >= 0 ? "rise" : "fall"} by ${money(Math.abs(result.change))} a year (${result.percent >= 0 ? "+" : ""}${dp(result.percent)}%)</h2><p class="small">Annualised estimate at unchanged use. Actual bills depend on your supplier, consumption and future rates.</p>` +
       ["2026q4", "2027q1"]
         .map((period) => {
           const p = result[period];
@@ -134,7 +136,7 @@ try {
             `${70 + (i / (slots.length - 1)) * 560},${150 - ((s.value_inc_vat - min) / range) * 130}`,
         )
         .join(" ");
-      html += `<svg viewBox="0 0 640 185" role="img" aria-label="Agile half-hour rates today, chronological from midnight. Minimum ${dp(day.min)}, maximum ${dp(day.max)} pence per kWh"><text x="4" y="20" font-size="12">${dp(max)}p</text><text x="4" y="150" font-size="12">${dp(min)}p</text><line x1="70" x2="630" y1="${150 - ((cap.unit - min) / range) * 130}" y2="${150 - ((cap.unit - min) / range) * 130}" stroke="#805600" stroke-dasharray="5 4"/><text x="70" y="12" font-size="12">Dashed: selected January electricity cap</text><polyline points="${points}" fill="none" stroke="#235b49" stroke-width="3"/><text x="10" y="177" font-size="12">00:00 UK</text><text x="520" y="177" font-size="12">Latest published slot</text></svg>`;
+      html += `<div class="ds-chart"><svg viewBox="0 0 640 185" role="img" aria-label="Agile half-hour rates today, chronological from midnight. Minimum ${dp(day.min)}, maximum ${dp(day.max)} pence per kWh"><text class="ds-axis" x="4" y="20" font-size="12">${dp(max)}p</text><text class="ds-axis" x="4" y="150" font-size="12">${dp(min)}p</text><line class="ds-chart-reference" x1="70" x2="630" y1="${150 - ((cap.unit - min) / range) * 130}" y2="${150 - ((cap.unit - min) / range) * 130}" stroke-dasharray="5 4"/><text class="ds-axis" x="70" y="12" font-size="12">Dashed: selected January electricity cap</text><polyline points="${points}" fill="none" stroke="#235b49" stroke-width="3"/><text class="ds-axis" x="10" y="177" font-size="12">00:00 UK</text><text class="ds-axis" x="520" y="177" font-size="12">Latest published slot</text></svg></div>`;
     }
     $("live").innerHTML = html;
   }
@@ -165,6 +167,7 @@ try {
   try {
     const r = await fetch("data/octopus.json");
     if (r.ok) snapshot = await r.json();
+    if (snapshot?.generated_at && Number.isFinite(Date.parse(snapshot.generated_at))) $("freshness").textContent += ` · Octopus snapshot ${new Date(snapshot.generated_at).toLocaleString("en-GB", { timeZone: "Europe/London" })} UK`;
   } catch {}
   snapshotSettled = true;
   renderLive();

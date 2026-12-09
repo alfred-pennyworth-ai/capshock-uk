@@ -90,3 +90,72 @@ test('build rejects invalid SITE_URL values', async () => {
     assert.deepEqual(await readdir(temp), []);
   } finally { await rm(temp, { recursive: true, force: true }); }
 });
+
+test('shared design assets are local, licensed and linked on every page', async () => {
+  const root = new URL('../', import.meta.url);
+  const pages = (await readdir(root, { recursive: true })).filter(name => name.endsWith('.html') && !name.startsWith('_site/') && !name.startsWith('node_modules/') && !name.startsWith('.'));
+  assert.ok(pages.length > 0);
+  for (const name of pages) {
+    const html = await readFile(new URL(name, root), 'utf8');
+    assert.match(html, /href\s*=\s*["']assets\/ds\.css["']/);
+    assert.match(html, /src\s*=\s*["']assets\/ds\.js["']/);
+    assert.match(html, /<link\s+rel="preload"\s+href="assets\/fonts\/manrope-latin-wght-normal\.woff2"\s+as="font"\s+type="font\/woff2"\s+crossorigin/);
+    assert.match(html, /assets\/analytics\.js/);
+    assert.match(html, /class="ds-skip"/);
+  }
+  assert.ok((await readFile(new URL('assets/fonts/manrope-latin-wght-normal.woff2', root))).length > 1000);
+  assert.match(await readFile(new URL('assets/fonts/OFL-Manrope.txt', root), 'utf8'), /SIL OPEN FONT LICENSE/);
+  const css = await readFile(new URL('assets/ds.css', root), 'utf8');
+  assert.match(css, /prefers-reduced-motion\s*:\s*reduce/);
+  assert.match(css, /@font-face\s*\{[^}]*src\s*:\s*url\(\s*['"]?fonts\/manrope-latin-wght-normal\.woff2['"]?\s*\)/s);
+  assert.ok(Buffer.byteLength(css) < 14000);
+  assert.ok((await readFile(new URL('assets/ds.js', root))).length < 3000);
+  async function inspect(dir) {
+    for (const entry of await readdir(dir, { withFileTypes: true })) {
+      if (entry.name.startsWith('.') || ['node_modules', '_site'].includes(entry.name)) continue;
+      const file = new URL(entry.name + (entry.isDirectory() ? '/' : ''), dir);
+      if (entry.isDirectory()) { await inspect(file); continue; }
+      if (!/\.(html|css|js|mjs|json|md|txt)$/.test(entry.name)) continue;
+      const source = await readFile(file, 'utf8');
+      for (const forbidden of ['ap' + 'yx', 'gp' + 'usd']) assert.ok(!source.toLowerCase().includes(forbidden), `${file}: reference branding`);
+
+    }
+  }
+  await inspect(root);
+});
+
+// Scan production output and build/fetch scripts, including nested pages and .mjs.
+// These exact hosts cover existing metadata, public data, attribution and analytics.
+const allowedHosts = new Set([
+  'alfred-pennyworth-ai.github.io', 'www.ofgem.gov.uk',
+  'developer.octopus.energy', 'api.octopus.energy', 'posthog.com',
+  'us.i.posthog.com', 'us-assets.i.posthog.com',
+]);
+test('built assets ship and production URLs use only existing approved hosts', async () => {
+  const root = new URL('../', import.meta.url);
+  const temp = await mkdtemp(join(tmpdir(), 'capshock-site-'));
+  const output = pathToFileURL(temp + '/');
+  try {
+    await buildSite(output, DEFAULT_SITE_URL);
+    for (const name of ['ds.css', 'ds.js', 'fonts/manrope-latin-wght-normal.woff2', 'fonts/OFL-Manrope.txt']) {
+      assert.ok((await readFile(new URL(`assets/${name}`, output))).length > 0, name);
+    }
+    let pages = 0;
+    async function scan(dir) {
+      for (const entry of await readdir(dir, { withFileTypes: true })) {
+        const file = new URL(entry.name + (entry.isDirectory() ? '/' : ''), dir);
+        if (entry.isDirectory()) { await scan(file); continue; }
+        if (!/\.(html|js|mjs|css)$/.test(entry.name)) continue;
+        if (entry.name.endsWith('.html')) pages++;
+        const source = await readFile(file, 'utf8');
+        for (const match of source.matchAll(/(?:https?:)?\/\/[a-z0-9][^\s"'`<>)]*/gi)) {
+          const url = new URL(match[0].startsWith('//') ? `https:${match[0]}` : match[0]);
+          assert.ok(allowedHosts.has(url.hostname), `${file}: unexpected remote URL ${match[0]}`);
+        }
+      }
+    }
+    await scan(output);
+    await scan(new URL('scripts/', root));
+    assert.ok(pages > 0);
+  } finally { await rm(temp, { recursive: true, force: true }); }
+});
